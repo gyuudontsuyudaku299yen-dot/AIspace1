@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "uv-python-smoke-test"
+version = "0.1.0"
+description = "Minimal Python project for uv and pytest verification"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/uv_python_smoke_test"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

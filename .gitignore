@@ -1,0 +1,102 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+
+# Node.js
+node_modules/
+
+# Build outputs
+build/
+dist/
+out/
+target/
+*.egg-info/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
+~$*
+
+# Editor-specific settings
+.vscode/
+.idea/
+*.iml
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+secrets.*
+
+# Backup contents (keep the directory marker)
+backup/*
+!backup/.gitkeep
+*.bak
+*.backup
+
+# Large data and model files
+*.csv
+*.tsv
+*.parquet
+*.feather
+*.h5
+*.hdf5
+*.db
+*.sqlite
+*.sqlite3
+*.pkl
+*.pickle
+*.npy
+*.npz
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+*.gguf
+*.bin
+
+# Keep workspace structure
+!backup/
+!backup/.gitkeep
+!logs/
+!logs/.gitkeep
+!projects/
+!projects/.gitkeep
+!prompts/
+!prompts/.gitkeep
+!templates/
+!templates/.gitkeep
+!workspace/
+!workspace/.gitkeep
+
+# Workspace temporary files
+workspace/uv-temp/
+workspace/uv-cache/
+workspace/uv-project-temp/
+workspace/uv_install.ps1
+
+# Workspace-local executable binaries
+tools/uv/*.exe
+
+# Root safety instructions must remain tracked
+!AGENTS.md
