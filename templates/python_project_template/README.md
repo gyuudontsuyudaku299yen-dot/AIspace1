@@ -1,24 +1,78 @@
-# Pythonプロジェクトテンプレート
+# {{PROJECT_TITLE}}
 
-`uv` と `pytest` を将来利用するPythonプロジェクトの最小構成です。このテンプレート自体は、パッケージや仮想環境を導入しません。
+## プロジェクト概要
 
-## フォルダ
+`{{PROJECT_NAME}}`は`C:\AI_Control`標準のPythonプロジェクトです。Python 3.12以上、uv、srcレイアウトを使用します。
 
-- `src`: アプリケーションやライブラリのソースコード
+## 動作環境
+
+- Windows PowerShell
+- Python 3.12以上
+- `C:\AI_Control\tools\uv\uv.exe`
+
+## セットアップ
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\setup.ps1
+```
+
+## 実行方法
+
+```powershell
+.\.venv\Scripts\python.exe -m {{PACKAGE_NAME}}
+```
+
+## テスト方法
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\test.ps1
+```
+
+## 品質チェック
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\check.ps1
+```
+
+ruff check、ruff format --check、mypy、pytestを順番に実行します。
+
+## ディレクトリ構成
+
+- `src/{{PACKAGE_NAME}}`: アプリケーションコード
 - `tests`: 自動テスト
-- `docs`: 設計資料や利用手順
-- `data/raw`: 取得したままの原データ（実データはGit管理外）
-- `data/processed`: 加工済みデータ（実データはGit管理外）
-- `reports`: 分析結果や報告書
-- `scripts`: 補助スクリプト
+- `config/default.toml`: 標準設定
+- `docs`: 設計、開発、運用文書
+- `scripts`: Windows PowerShell運用スクリプト
+- `data/input`、`data/output`、`data/temp`: Git管理外データ
+- `logs`: rotation対象ログ
+- `reports`: テスト・分析レポート
 
-## プロジェクト開始時の基本手順
+## 設定方法
 
-1. このフォルダを `C:\AI_Control\projects` 配下へコピーします。
-2. プロジェクト名や説明に合わせて `README.md` と `pyproject.toml` を更新します。
-3. `AGENTS.md` を読み、作業範囲と安全ルールを確認します。
-4. `git status` とバックアップの有無を確認します。
-5. 外部通信やインストールが必要なら、内容と目的を提示して人間の承認を得ます。
-6. 承認後、将来的には `uv` で仮想環境と依存関係を準備し、`pytest` でテストします。
+標準設定は`config/default.toml`です。相対パスはプロジェクトルート基準で解決します。秘密情報は環境変数で渡し、`.env`をcommitしません。`.env.example`には値ではなく変数名と説明だけを記載します。
 
-APIキー、パスワード、その他の認証情報は平文で保存しないでください。
+## logging
+
+コンソールと`logs/application.log`へUTF-8で出力し、ファイルはrotationします。秘密情報、認証情報、パスワード、APIキー、トークンをログへ渡してはいけません。
+
+## Git運用
+
+Phase成果物は差分とテストを確認してローカルcommitします。push、remote変更、merge、rebase、reset、force、amend、履歴改変は追加承認なしに行いません。
+
+## 禁止事項
+
+- 作業対象外への書き込み
+- 秘密情報や`.env`のcommit
+- テストを省略した完了扱い
+- ユーザー作成データ、ログ、レポート、設定、backupの無断削除
+- 管理者権限の使用
+
+## トラブルシューティング
+
+- uvが見つからない: プロジェクトが`C:\AI_Control`配下にあり、`C:\AI_Control\tools\uv\uv.exe`が存在するか確認します。
+- ExecutionPolicyで失敗する: `powershell -ExecutionPolicy Bypass -File <script>`をプロセス限定で使用します。永続設定は変更しません。
+- 設定読込に失敗する: `config/default.toml`の`[app]`と必須キーを確認します。
+
+## Codex運用ルール
+
+ルートと本プロジェクトの`AGENTS.md`を優先します。承認済みPhase内ではSafety Checkからローカルcommitまで連続実行し、外部・破壊的・権限変更操作だけを停止対象とします。

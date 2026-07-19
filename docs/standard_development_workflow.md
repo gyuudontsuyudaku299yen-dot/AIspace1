@@ -26,7 +26,7 @@
 - uvによるPythonの自動ダウンロードは禁止し、Pythonを選択するコマンドには`--no-python-downloads`を付ける。
 - 開発依存関係をグローバルPythonへ導入しない。
 - Gitリポジトリは`main`に初回ベースラインcommitがあり、管理対象ファイルの復元基点として利用できる。
-- `C:\AI_Control\templates\python_project_template\pyproject.toml`のPython要件は現在`>=3.12`である。Python 3.13標準への変更判断と変更作業はPhase 3Dの未実施事項である。
+- `C:\AI_Control\templates\python_project_template`はPython `>=3.12`を標準要件とし、現在の検証環境Python 3.13.14を含む。
 
 ## 標準ディレクトリ構成
 
@@ -40,6 +40,8 @@
 | `C:\AI_Control\templates` | プロジェクト雛形 |
 | `C:\AI_Control\tools` | workspace-localツール |
 | `C:\AI_Control\workspace` | キャッシュと一時作業領域 |
+| `C:\AI_Control\scripts` | プロジェクト生成などの共通スクリプト |
+| `C:\AI_Control\tmp` | Phase検証用一時領域。Git管理外 |
 
 新規プロジェクトは`C:\AI_Control\projects\<project-name>`に置く。一時ファイルやuvキャッシュは`C:\AI_Control\workspace`に限定する。
 
@@ -49,7 +51,7 @@
 2. 作成先を`C:\AI_Control\projects\<project-name>`に固定し、変更予定ファイルと検証方法を画面に提示する。
 3. 同名ファイルまたは同名ディレクトリがあれば、上書きせず内容を確認して停止する。
 4. ユーザーが明示した作業範囲にプロジェクト作成が含まれることを確認する。
-5. `C:\AI_Control\templates\python_project_template`を基準とする。ただし、テンプレート自体は変更しない。
+5. `C:\AI_Control\scripts\new_python_project.ps1`で`C:\AI_Control\templates\python_project_template`から生成する。既存作成先には上書きしない。
 6. プロジェクト固有の`AGENTS.md`、`README.md`、`.gitignore`、`pyproject.toml`、`src`、`tests`を用意する。
 7. 依存関係の取得を伴う場合は、外部通信先と追加パッケージを示して実行直前の追加承認を得る。
 8. プロジェクト内に`.venv`を作成し、`uv.lock`を生成または同期する。
@@ -156,12 +158,12 @@ C:\AI_Control\tools\uv\uv.exe run --locked --no-sync pytest
 
 ## Gitブランチ・commit・merge・rollback方針
 
-- 現在のルートGitリポジトリは`main`に初回コミットがない。
+- ルートGitリポジトリには初回ベースラインcommitがある。
 - 明示的stagingとローカルcommitは、Phase成果物のGit管理が包括承認されている場合の標準完了作業とする。
 - branch作成はPhaseで明示された場合に限る。merge、push、remote変更、rebase、reset、force、履歴書き換えは実行直前の追加承認を必要とする。
 - 標準ブランチ名は`feature/<topic>`、`fix/<topic>`、`docs/<topic>`とするが、承認前に作成しない。
 - 1コミットは1目的とし、commit前に差分、秘密情報、テスト結果を確認する。
-- force pushと履歴の破壊的書き換えは行わない。
+- force push、amend、履歴の破壊的書き換えは行わない。
 - 共有済みコミットの取消しは原則`git revert`を候補とするが、実行前に追加承認を得る。
 - `reset`、変更を破棄する`checkout`、未コミット変更の破棄は対象と影響を示し、実行直前の追加承認を得る。
 - rollback前に、復元対象、失われる変更、復元後の検証方法を提示する。

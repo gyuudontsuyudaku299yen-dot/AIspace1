@@ -98,5 +98,8 @@ workspace/uv_install.ps1
 # Workspace-local executable binaries
 tools/uv/*.exe
 
+# Phase and test temporary workspaces
+tmp/
+
 # Root safety instructions must remain tracked
 !AGENTS.md
