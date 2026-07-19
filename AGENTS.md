@@ -32,3 +32,10 @@
 - `git commit --amend`を含む履歴改変を追加承認なしに実行しない。
 - 同一原因と推定される失敗が3回連続した場合は、それ以上再試行せずPhaseをFAILとして停止する。
 - Phase開始時に開始タグとPhaseブランチを作成し、作業とcommitはPhaseブランチで行う。mainへの取り込み、完了タグ、backup pushは承認済みの標準手順に従う。
+
+# 技術的防御層
+
+- 層1はリポジトリ管理された`hooks`とローカル`core.hooksPath=hooks`で、秘密情報commitと未承認pushを拒否する。hookの無効化、改変による迂回、`--no-verify`は追加承認なしに行わない。
+- 層2はCodex sandbox・承認・ネットワーク設定である。`docs/hardening_codex_config.md`を基にユーザーが適用し、Phase3F完了時点では適用待ちとする。
+- 層3は専用標準ユーザー、ACL、外向き通信制御である。`docs/hardening_os_runbook.md`を基にユーザーが管理者として実施し、Phase3F完了時点では実施待ちとする。
+- Git hooksは補助防御であり、AGENTS.md、承認境界、sandbox、OS権限を置き換えない。

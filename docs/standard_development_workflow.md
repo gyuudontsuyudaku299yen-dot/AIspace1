@@ -174,6 +174,22 @@ C:\AI_Control\tools\uv\uv.exe run --locked --no-sync pytest
 - `reset`、変更を破棄する`checkout`、未コミット変更の破棄は対象と影響を示し、実行直前の追加承認を得る。
 - rollback前に、復元対象、失われる変更、復元後の検証方法を提示する。
 
+### Git hooksによる強制
+
+- ルートリポジトリはローカル設定`core.hooksPath=hooks`を使用する。`--global`では設定しない。
+- pre-commitはstaged内容の秘密情報パターンと`.env`を拒否する。
+- pre-pushはremote `backup`、push先`refs/heads/backup`またはタグ以外を拒否する。
+- 誤検知は`hooks/secret-scan-allowlist.txt`へ正確な相対パスを追加し、秘密情報がないことを別途レビューする。
+- `--no-verify`、hookの無効化、hooksPath変更は通常作業に含めない。
+
+## 3層ハードニング
+
+1. 層1（実装済み）: リポジトリのGit hooksでcommitとpushを検査する。
+2. 層2（ユーザー適用待ち）: `docs/hardening_codex_config.md`に従いCodex sandbox、承認、ネットワーク制限を適用する。
+3. 層3（ユーザー実施待ち）: `docs/hardening_os_runbook.md`に従い専用標準ユーザー、ACL、通信制御を構築する。
+
+層1だけでは`--no-verify`やhook改変をOSレベルで防げないため、3層を併用する。
+
 ## 一時領域の削除
 
 - 大量削除は20ファイル超または合計500行超の削除とする。

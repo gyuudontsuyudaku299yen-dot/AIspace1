@@ -1,0 +1,46 @@
+#!/bin/sh
+
+# Content false positives may be excluded by adding an exact repository-relative
+# path to hooks/secret-scan-allowlist.txt in a separately reviewed change.
+# .env files can never be allowlisted. `git commit --no-verify` bypasses all hooks
+# and therefore requires the same explicit approval as other safety bypasses.
+
+repo_root=$(git rev-parse --show-toplevel) || exit 1
+allowlist="$repo_root/hooks/secret-scan-allowlist.txt"
+
+is_allowlisted() {
+    [ -f "$allowlist" ] && grep -Fvx '' "$allowlist" | grep -v '^#' | grep -Fxq -- "$1"
+}
+
+reject() {
+    echo "pre-commit rejected: $1" >&2
+    echo "This restriction is enforced by AI_Control approval boundaries." >&2
+    exit 1
+}
+
+scan_file() {
+    path="$1"
+    base=$(basename "$path")
+    case "$base" in
+        .env|.env.*)
+            [ "$base" = ".env.example" ] || reject "environment file '$path' must not be committed."
+            ;;
+    esac
+
+    is_allowlisted "$path" && return 0
+
+    content=$(git show ":$path" 2>/dev/null) || return 0
+    printf '%s\n' "$content" | grep -Eiq '(^|[^[:alnum:]_])(password|secret|api[_-]?key|token)[[:space:]]*[:=][[:space:]]*[^[:space:]#]{4,}' && reject "possible credential assignment in '$path'."
+    printf '%s\n' "$content" | grep -Eq 'AKIA[0-9A-Z]{16}' && reject "AWS access key pattern in '$path'."
+    printf '%s\n' "$content" | grep -Eq '(^|[^[:alnum:]_])ghp_[A-Za-z0-9]{20,}' && reject "GitHub PAT pattern in '$path'."
+    printf '%s\n' "$content" | grep -Eq 'github_pat_[A-Za-z0-9_]{20,}' && reject "GitHub fine-grained PAT pattern in '$path'."
+    printf '%s\n' "$content" | grep -Eq -- '-----BEGIN ([A-Z0-9 ]+ )?PRIVATE KEY-----' && reject "private key header in '$path'."
+    return 0
+}
+
+git diff --cached --name-only --diff-filter=ACMR | while IFS= read -r path; do
+    [ -n "$path" ] || continue
+    scan_file "$path" || exit 1
+done
+
+exit $?
