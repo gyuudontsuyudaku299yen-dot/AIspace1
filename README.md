@@ -20,6 +20,8 @@
 - `prompts`: 再利用するプロンプト
 - `templates`: プロジェクト雛形
 - `workspace`: 一時的な作業領域
+- `scripts`: 共通の安全な生成・運用スクリプト
+- `tmp`: Phase検証用の一時領域（Git管理外）
 
 ## 安全ルール
 
