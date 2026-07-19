@@ -59,6 +59,8 @@ if (Test-Path -LiteralPath (Join-Path $projectRoot '.env')) { throw '.env must n
 if ($InitGit) {
     git -C $projectRoot init -b main
     if ($LASTEXITCODE -ne 0) { throw 'git init failed' }
+    git -C $projectRoot config --local core.hooksPath hooks
+    if ($LASTEXITCODE -ne 0) { throw 'local core.hooksPath configuration failed' }
 }
 
 $python = (Get-Command python -ErrorAction Stop).Source

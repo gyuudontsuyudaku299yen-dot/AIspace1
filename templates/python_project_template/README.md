@@ -57,6 +57,8 @@ ruff check、ruff format --check、mypy、pytestを順番に実行します。
 
 ## Git運用
 
+`-InitGit`付きで生成した場合、`core.hooksPath=hooks`がローカルリポジトリ設定に登録される。pre-commitは秘密情報と`.env`を拒否し、pre-pushはremote `backup`の`backup`ブランチとタグ以外を拒否する。誤検知は`hooks/secret-scan-allowlist.txt`へリポジトリ相対パスを1行ずつ追加し、別途レビューする。`--no-verify`による回避は追加承認なしに行わない。
+
 Phase成果物は差分とテストを確認してローカルcommitします。push、remote変更、merge、rebase、reset、force、amend、履歴改変は追加承認なしに行いません。
 
 ## 禁止事項
