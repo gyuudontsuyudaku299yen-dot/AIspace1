@@ -48,10 +48,14 @@
 
 ## Git運用
 
+- Phase開始時に`git tag phase{N}-start`を作成し、`git switch -c phase{N}`でPhaseブランチへ切り替える。
+- 作業とcommitはPhaseブランチ上で行い、mainへ直接commitしない。
 - Phase成果物だけを明示的にstagingする。`git add .`は使用しない。
 - commit前に対象、差分、秘密情報、禁止生成物を確認する。
 - commit message: `<message>`
 - commit後にhash、対象数、status、staged、未追跡を確認する。
+- Phase完了後はユーザーがレビューし、ユーザー操作または明示承認された`git merge --no-ff`でmainへ取り込む。
+- merge後に`git tag phase{N}-done`を作成し、`git push backup main:backup`と`git push backup --tags`で標準バックアップを行う。push失敗時はリトライせず停止する。
 
 ## 完了条件
 
@@ -64,8 +68,11 @@
 - commit hashとGit状態
 - 主要決定事項
 - 未実施事項と次Phase
+- ユーザーへのレビュー依頼事項
 
 ## 停止必須条件
 
-- 作業対象外への書き込み、区分C操作、秘密情報、重要ファイル破損、復元の必要、20ファイル超または500行超の削除、重大な仕様矛盾
+- 作業対象外への書き込み、区分C操作、秘密情報、重要ファイル破損、復元の必要、重大な仕様矛盾
+- 20ファイル超または500行超の削除。ただし、境界を機械確認して件数・容量を記録する`C:\AI_Control\tmp\`配下だけの一時物削除は除く。
+- 同一原因と推定される失敗が3回連続した場合はFAILとして停止する。標準バックアップpush失敗時はリトライせず停止する。
 - 停止時は確認済み事実、問題、推奨案、影響範囲を報告する。

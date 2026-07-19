@@ -159,6 +159,12 @@ C:\AI_Control\tools\uv\uv.exe run --locked --no-sync pytest
 ## Gitブランチ・commit・merge・rollback方針
 
 - ルートGitリポジトリには初回ベースラインcommitがある。
+- Phase開始時に`git tag phase{N}-start`を作成し、`git switch -c phase{N}`でPhaseブランチへ切り替える。
+- 作業とcommitはすべて`phase{N}`ブランチ上で行い、mainへ直接commitしない。
+- Phase完了後はユーザーが成果物をレビューし、ユーザー操作または明示承認された`git merge --no-ff`だけでmainへ取り込む。
+- merge後に`git tag phase{N}-done`を作成する。
+- merge後は標準バックアップとして`git push backup main:backup`と`git push backup --tags`を実行する。失敗時は再試行せず停止する。
+- Phase結果レポートには、mainへのmerge判断に必要な「ユーザーへのレビュー依頼事項」を必ず含める。
 - 明示的stagingとローカルcommitは、Phase成果物のGit管理が包括承認されている場合の標準完了作業とする。
 - branch作成はPhaseで明示された場合に限る。merge、push、remote変更、rebase、reset、force、履歴書き換えは実行直前の追加承認を必要とする。
 - 標準ブランチ名は`feature/<topic>`、`fix/<topic>`、`docs/<topic>`とするが、承認前に作成しない。
@@ -167,6 +173,14 @@ C:\AI_Control\tools\uv\uv.exe run --locked --no-sync pytest
 - 共有済みコミットの取消しは原則`git revert`を候補とするが、実行前に追加承認を得る。
 - `reset`、変更を破棄する`checkout`、未コミット変更の破棄は対象と影響を示し、実行直前の追加承認を得る。
 - rollback前に、復元対象、失われる変更、復元後の検証方法を提示する。
+
+## 一時領域の削除
+
+- 大量削除は20ファイル超または合計500行超の削除とする。
+- `C:\AI_Control\tmp\`配下だけを対象とする一時物削除は、大量削除の停止条件から除外する。
+- 削除直前に解決済み絶対パスが`C:\AI_Control\tmp\`配下であり、`C:\AI_Control\tmp`自体ではないことを機械的に確認する。
+- 削除前のファイル数、ディレクトリ数、合計バイト数をPhaseログへ記録する。
+- `C:\AI_Control\tmp`自体、その親、兄弟ディレクトリは削除対象にしない。
 
 ## ログ・レポート保存規則
 
@@ -232,6 +246,7 @@ Codexへの指示には次を明示する。
 - Gitの復元基点がなく、変更破棄やrollbackが要求された。
 - 認証情報または秘密情報を検出した。
 - 検証結果が期待と異なり、安全な原因特定ができない。
+- 同一原因と推定される失敗が3回連続した。
 
 ## 定期的な環境点検
 
